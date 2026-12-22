@@ -1,5 +1,5 @@
 name: iac
-description: Projeto IAC Pós-Graduação
+description: AWS infrastructure with Pulumi
 runtime:
   name: nodejs
   options:

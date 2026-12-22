@@ -1,5 +1,6 @@
 {
     "name": "iac",
+    "license": "MIT",
     "main": "index.ts",
     "devDependencies": {
         "@types/node": "^18",

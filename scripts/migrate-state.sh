@@ -11,12 +11,12 @@ STATE_URL="s3://${STATE_BUCKET}?region=${REGION}"
 cd "$(dirname "$0")/.."
 
 if [ -z "${PULUMI_CONFIG_PASSPHRASE:-}" ]; then
-  echo "Defina PULUMI_CONFIG_PASSPHRASE antes de rodar." >&2
+  echo "Set PULUMI_CONFIG_PASSPHRASE before running." >&2
   exit 1
 fi
 
 if ! aws s3api head-bucket --bucket "$STATE_BUCKET" --region "$REGION" >/dev/null 2>&1; then
-  echo "Criando o bucket de state..."
+  echo "Creating the state bucket..."
   aws s3api create-bucket --bucket "$STATE_BUCKET" --region "$REGION" >/dev/null
 fi
 
@@ -29,7 +29,7 @@ aws s3api put-bucket-versioning --bucket "$STATE_BUCKET" --region "$REGION" \
 STACKS="$(PULUMI_BACKEND_URL="$STATE_URL" pulumi stack ls --json)"
 
 if grep -Eq "\"name\": \"(organization/iac/)?${STACK}\"" <<<"$STACKS"; then
-  echo "O stack ${STACK} já existe no S3. Nada foi alterado." >&2
+  echo "Stack ${STACK} already exists in S3. Nothing was changed." >&2
   exit 1
 fi
 
@@ -37,11 +37,11 @@ umask 077
 STATE_FILE="$(mktemp)"
 trap 'rm -f "$STATE_FILE"' EXIT
 
-echo "Exportando o state do Pulumi Cloud..."
+echo "Exporting state from Pulumi Cloud..."
 PULUMI_BACKEND_URL="$CLOUD_URL" pulumi stack export \
   --stack "$CLOUD_STACK" --show-secrets --file "$STATE_FILE"
 
-echo "Importando o state no S3..."
+echo "Importing state into S3..."
 export PULUMI_BACKEND_URL="$STATE_URL"
 pulumi stack init "$STACK" --secrets-provider passphrase
 pulumi stack import --stack "$STACK" --file "$STATE_FILE"
