@@ -1,0 +1,41 @@
+name: Pulumi Destroy
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type the stack name (stg) to destroy all its resources
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulumi-stg
+  cancel-in-progress: false
+
+env:
+  PULUMI_BACKEND_URL: s3://vhugo00-iac-state?region=us-east-1
+  PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+
+jobs:
+  destroy:
+    name: Destroy
+    if: inputs.confirm == 'stg'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: Pulumi destroy
+        uses: pulumi/actions@v7
+        with:
+          command: destroy
+          stack-name: stg
+          cloud-url: ${{ env.PULUMI_BACKEND_URL }}
