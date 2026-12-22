@@ -12,6 +12,11 @@ const bucket = new aws.s3.Bucket("my-bucket", {
   tags,
 });
 
+const assetsBucket = new aws.s3.Bucket("my-assets-bucket", {
+  bucket: `vhugo00-iac-${stack}-assets`,
+  tags,
+});
+
 const ecr = new aws.ecr.Repository("my-ecr-repo", {
   name: `vhugo00-iac-${stack}-ecr`,
   imageTagMutability: "IMMUTABLE",
@@ -44,6 +49,9 @@ new aws.ecr.LifecyclePolicy("my-ecr-lifecycle", {
 export const bucketName = bucket.id;
 export const bucketArn = bucket.arn;
 export const bucketRegion = bucket.region;
+
+export const assetsBucketName = assetsBucket.id;
+export const assetsBucketArn = assetsBucket.arn;
 
 export const ecrName = ecr.name;
 export const ecrRepoUrl = ecr.repositoryUrl;

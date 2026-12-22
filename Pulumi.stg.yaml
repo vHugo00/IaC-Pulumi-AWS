@@ -1,2 +1,3 @@
 config:
   aws:region: us-east-1
+encryptionsalt: v1:xBuMP6bHBqLJ1Iq2ujD7hg==:v1:dR1LX8W5kC7K64yk:+Mw2zJhthO1YRQ/w1AN33M78aE6NsQ==
