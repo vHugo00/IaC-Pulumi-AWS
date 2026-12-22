@@ -1,61 +1,43 @@
- # AWS TypeScript Pulumi Template
+# IaC com Pulumi e AWS
 
- A minimal Pulumi template for provisioning AWS infrastructure using TypeScript. This template creates an Amazon S3 bucket and exports its name.
+Infraestrutura do projeto da pós-graduação, escrita em TypeScript com Pulumi.
 
- ## Prerequisites
+## Recursos
 
- - Pulumi CLI (>= v3): https://www.pulumi.com/docs/get-started/install/
- - Node.js (>= 14): https://nodejs.org/
- - AWS credentials configured (e.g., via `aws configure` or environment variables)
+| Recurso | Nome | Observação |
+| --- | --- | --- |
+| Bucket S3 | `vhugo00-iac-<stack>` | |
+| Repositório ECR | `vhugo00-iac-<stack>-ecr` | Tags imutáveis e scan no push |
+| Regra de limpeza do ECR | | Mantém as 10 imagens mais recentes |
 
- ## Getting Started
+## Requisitos
 
- 1. Initialize a new Pulumi project:
+- Node.js 24
+- pnpm 11 ou superior
+- Pulumi CLI com login no Pulumi Cloud (`pulumi login`)
+- Credenciais da AWS configuradas
 
-    ```bash
-    pulumi new aws-typescript
-    ```
+## Como usar
 
-    Follow the prompts to set your:
-    - Project name
-    - Project description
-    - AWS region (defaults to `us-east-1`)
+```bash
+pnpm install
+pulumi stack select vHugo00-org/stg
+pulumi preview
+pulumi up
+```
 
- 2. Preview and deploy your infrastructure:
+## Pipeline
 
-    ```bash
-    pulumi preview
-    pulumi up
-    ```
+| Evento | Comando |
+| --- | --- |
+| Pull request para a `main` | `pulumi preview`, com o resultado comentado no PR |
+| Push na `main` | `pulumi up` |
 
- 3. When you're finished, tear down your stack:
+Configuração necessária no GitHub, em Settings > Secrets and variables > Actions:
 
-    ```bash
-    pulumi destroy
-    pulumi stack rm
-    ```
-
- ## Project Layout
-
- - `Pulumi.yaml` — Pulumi project and template metadata
- - `index.ts` — Main Pulumi program (creates an S3 bucket)
- - `package.json` — Node.js dependencies
- - `tsconfig.json` — TypeScript compiler options
-
- ## Configuration
-
- | Key           | Description                             | Default     |
- | ------------- | --------------------------------------- | ----------- |
- | `aws:region`  | The AWS region to deploy resources into | `us-east-1` |
-
- Use `pulumi config set <key> <value>` to customize configuration.
-
- ## Next Steps
-
- - Extend `index.ts` to provision additional resources (e.g., VPCs, Lambda functions, DynamoDB tables).
- - Explore [Pulumi AWSX](https://www.pulumi.com/docs/reference/pkg/awsx/) for higher-level AWS components.
- - Consult the [Pulumi documentation](https://www.pulumi.com/docs/) for more examples and best practices.
-
- ## Getting Help
-
- If you encounter any issues or have suggestions, please open an issue in this repository.
+| Tipo | Nome |
+| --- | --- |
+| Secret | `PULUMI_ACCESS_TOKEN` |
+| Secret | `AWS_ACCESS_KEY_ID` |
+| Secret | `AWS_SECRET_ACCESS_KEY` |
+| Variable | `AWS_REGION` |
